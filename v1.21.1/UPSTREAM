@@ -1,0 +1,5 @@
+tag: v1.21.1
+sha: 4bb3b0786c2104ff7ac2ade4f272bcb7b68c20aa
+remote: git@gitlab.opencode.de:bmi/opendesk/deployment/opendesk.git
+https: https://gitlab.opencode.de/bmi/opendesk/deployment/opendesk.git
+note: Overlay copied from v1.20.4 (path a, issue #3). Not yet deployed on ocp22; workarounds only kept after proven on the 1.21.1 deploy (Step 4).
