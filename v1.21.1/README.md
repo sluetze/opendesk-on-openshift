@@ -3,8 +3,8 @@
 Upstream pin: `UPSTREAM` (GitLab tag `v1.21.1` /
 `4bb3b0786c2104ff7ac2ade4f272bcb7b68c20aa`).
 
-Workarounds are added **only after proven** on a fresh 1.21.1 deploy.
-Copied from v1.20.4 (path a); keep until re-proven or dropped.
+Workarounds re-proven on ocp22 upgrade+redeploy (path a from v1.20.4).
+Keep all prior OpenShift fixes; no new overlay gaps; nothing droppable.
 
 ## Apply onto vanilla openDesk
 

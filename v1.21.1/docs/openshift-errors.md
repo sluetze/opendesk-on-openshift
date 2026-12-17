@@ -16,29 +16,46 @@ prefer the thinnest new fix.
 
 ## 1.21.1 deploy log
 
-**Not yet deployed.** Overlay copied from `v1.20.4` (path a). Every row below
-from the 1.20.4 log is *carried, unproven on 1.21.1* until the ocp22 deploy
-(Step 4) confirms it.
+Path **a** from `v1.20.4`. In-place **upgrade** then second `helmfile apply`
+(**redeploy**) on ocp22 `opendesk` ns (no ns wipe). Deploy worktree:
+`.local/opendesk-1.21.1` @ `4bb3b078`.
 
-Step 2 watch list (from issue #3; classify on deploy):
+`MASTER_PASSWORD` env still required by `helmfile/environments/default/secrets.yaml.gotmpl`
+(`derivePassword`). Nubus `generatePasswords: false` only dropped the chart
+placeholder `global.secrets.masterPassword: "not-used"` — **not** the helmfile
+env. Reused prior `.opendesk-apply.env` (recovered on 1.20.4 from `ums` values).
 
-- New workloads vs thin SCC / `restricted-v2`: OX booking service, Jitsi OIDC
-  adapter (replaces Keycloak adapter), Collabora controller 1.5.0, NeoBoard 1.2.0.
-- Nubus 1.24.2: re-probe portal Exact paths against the 14 fix Routes.
-- OX booking service needs a new database (upstream `docs/migrations-manual.md`,
-  "Versions ≥ v1.21.0").
-- Element Admin (default enabled) now also exposes Synapse/MAS admin APIs.
-- Nubus `generatePasswords: false` replaces `masterPassword` placeholder —
-  the `MASTER_PASSWORD` recovery note below may be obsolete.
+| # | Class | Symptom | Status | Fix (only if proven) |
+| --- | --- | --- | --- | --- |
+| 1 | OpenShift | migrations Jobs need UID/fsGroup 1000 + empty seLinux vs `restricted-v2` | fixed (thin SCC) | `opendesk-uid-seccomp` — **kept**; pre/post Jobs Complete; SCC annotation on migrations + jitsi-oidc + neoboard + clamav |
+| 2 | OpenShift | clamav freshclam SSL to public CVD mirror with thin BYO `ca.crt` | fixed | inject-trusted-cabundle + clamav customization — **kept**; SelfCheck OK |
+| 3 | Environment / app | `matrix-neodatefix-bot` token remint | ok | Running after upgrade; no remint |
+| 4 | OpenShift | Portal Exact Ingress → no Route | fixed | 14 fix Routes + router TLS RBAC — **kept**; Nubus 1.24.2 probes 200 (`languages.json`, `portal.json`, `meta.json`, `navigation.json`) |
+| 5 | App / Keycloak + XWiki OIDC | relative logout / ICS callback | fixed | KC ICS + XWiki `oidc.afterLogoutURL` — **kept**; values still present post-upgrade |
+| 6 | Environment / upgrade | ums-portal-consumer stuck secret (1.20.4) | n/a | Did not recur |
+| 7 | Environment | `opendesk-provisioning-synapse` CrashLoop: `httpx.ConnectError` DNS (`Temporary failure in name resolution`) | watch | Pre-existing (3d+); **not** OpenShift admission; no overlay change |
+| 8 | Environment | `collabora` CrashLoop: startup probe kill while coolwsd caches assets (`delay=0`, exit 0) | watch | Pre-existing (3d+/20d RS); runs under thin SCC; **not** new OpenShift gap — probe/timing |
 
-## 1.20.4 deploy log (carried)
+### Step 2 watch list (resolved)
 
-Path **a** from `v1.19.1` overlay. In-place **upgrade** then second
-`helmfile apply` (**redeploy**) on ocp22 `opendesk` ns (no ns wipe).
+| Item | Result |
+| --- | --- |
+| Jitsi OIDC adapter vs thin SCC | **Running** under `opendesk-uid-seccomp` — keep SCC |
+| NeoBoard widget | **Running** under thin SCC |
+| Collabora 1.3.8 / 26.04.6 | SCC OK; CrashLoop = startup probe (**Environment**, #8) |
+| OX booking service / DB | Default `functional.groupware.booking.enabled: false` — skipped |
+| Nubus 1.24.2 Exact paths | Probes **200** with existing 14 Routes — keep Routes |
+| Element Admin admin APIs | Default enabled; security note only — no overlay change |
+| `MASTER_PASSWORD` obsolete? | **No** — still required for secrets `derivePassword` |
 
-`MASTER_PASSWORD` recovered from pre-1.20 Helm release values:
-`helm get values ums -n opendesk -a` → `global.secrets.masterPassword`
-(see upstream `docs/migrations-manual.md`).
+**Upgrade + redeploy:** both `helmfile apply` exit 0. Logs:
+`.local/opendesk-1.21.1/logs/helmfile-apply-1.21.1-upgrade.log` +
+`helmfile-apply-1.21.1-redeploy.log`. Migrations-pre/post Complete. **No new
+OpenShift overlay workarounds. Nothing proven droppable.**
+
+## 1.20.4 deploy log (carried / historical)
+
+Path **a** from `v1.19.1`. In-place upgrade + redeploy on ocp22 (no ns wipe).
 
 | # | Class | Symptom | Status | Fix (only if proven) |
 | --- | --- | --- | --- | --- |
