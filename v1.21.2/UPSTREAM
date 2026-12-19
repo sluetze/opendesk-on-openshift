@@ -1,0 +1,5 @@
+tag: v1.21.2
+sha: b4830d90302a9b22c97a3e28b94ee28d2df3d781
+remote: git@gitlab.opencode.de:bmi/opendesk/deployment/opendesk.git
+https: https://gitlab.opencode.de/bmi/opendesk/deployment/opendesk.git
+note: copied from v1.21.1 (path a, issue #5); not yet deployed on ocp22

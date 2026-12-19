@@ -1,8 +1,9 @@
 # openDesk on OpenShift (overlay-only)
 
 This branch is **not** a full openDesk tree. It holds OpenShift overlay files
-versioned as `v1.18.2/`, `v1.19.0/`, `v1.19.1/`, `v1.20.4/`, and `v1.21.1/`
-(path a from v1.20.4; ocp22 upgrade+redeploy proven). Apply them onto a
+versioned as `v1.18.2/`, `v1.19.0/`, `v1.19.1/`, `v1.20.4/`, `v1.21.1/`
+(path a from v1.20.4; ocp22 upgrade+redeploy proven), and `v1.21.2/`
+(path a from v1.21.1; **not yet deployed**). Apply them onto a
 **vanilla** openDesk checkout of the matching upstream tag.
 
 Full charts, helmfile bases, and app source live upstream:
